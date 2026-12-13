@@ -167,6 +167,33 @@ Na górnym pasku okna widać aktualnie wysyłaną komendę.
 To samo można zrobić z menu: *Terminal → Run Task…* → `2. FOSSBot simulator`, potem
 `3. click_control node`.
 
+## Krok 7b. Wszystko jednym poleceniem (plik launch)
+
+Zamiast kroków 6 i 7 (dwa terminale) można uruchomić symulator i nasz węzeł razem:
+
+```bash
+colcon build
+source install/setup.bash
+ros2 launch fossbot_click_control click_control.launch.py
+```
+
+Plik `src/fossbot_click_control/launch/click_control.launch.py` uruchamia symulator
+(Gazebo + RViz) i węzeł `click_control` oraz ustawia wszystkie jego parametry. Każdy parametr
+można zmienić z linii poleceń:
+
+```bash
+# wolniej, auto-stop 2 s po kliknięciu, bez RViz
+ros2 launch fossbot_click_control click_control.launch.py linear_speed:=0.1 move_duration:=2.0 rviz:=false
+
+# prawdziwy robot - bez symulatora
+ros2 launch fossbot_click_control click_control.launch.py sim:=false
+
+# lista wszystkich argumentów i wartości domyślnych
+ros2 launch fossbot_click_control click_control.launch.py --show-args
+```
+
+`Ctrl+C` w terminalu z launchem zatrzymuje robota i zamyka wszystkie węzły.
+
 ## Krok 8. Sprawdzenie działania
 
 W trzecim terminalu:
@@ -216,6 +243,7 @@ Pełna lista parametrów – `README.md` i `src/fossbot_click_control/config/cli
    ros2 daemon stop ; ros2 daemon start
    ros2 topic list                     # powinny być /cmd_vel, /odom, /camera/image_raw
    ros2 run fossbot_click_control click_control
+   # albo: ros2 launch fossbot_click_control click_control.launch.py sim:=false
    ```
    Węzeł sam wywołuje `/fossbot/enable_motors` (silniki prawdziwego robota startują wyłączone).
 

@@ -8,7 +8,7 @@ import numpy as np
 FORWARD = 'FORWARD'
 BACKWARD = 'BACKWARD'
 STOP = 'STOP'
-
+ce
 _GREEN = (80, 200, 80)
 _RED = (70, 70, 230)
 _YELLOW = (0, 220, 255)
@@ -24,7 +24,7 @@ def speed_from_click(y: float, height: int, linear_speed: float,
         return 0.0, STOP
 
     half = height / 2.0
-    offset = half - float(y)           
+    offset = half - float(y)
     dead_px = max(0.0, dead_zone) * half
 
     if abs(offset) <= dead_px:

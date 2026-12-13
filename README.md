@@ -26,7 +26,8 @@ and the interface still works.
 │   ├── fossbot_click_control/
 │   │   ├── click_control_node.py      # node: OpenCV window, /cmd_vel publisher
 │   │   └── click_logic.py             # ROS-independent logic (click -> speed, image, overlay)
-│   ├── config/click_control.yaml      # default parameters
+│   ├── config/click_control.yaml      # default parameters (for ros2 run)
+│   ├── launch/click_control.launch.py # simulator + click_control with parameters
 │   ├── test/                          # unit tests + ament linters
 │   ├── package.xml
 │   └── setup.py
@@ -86,6 +87,43 @@ colcon build && source install/setup.bash
 
 ## Running
 
+### Everything with one launch file
+
+```bash
+source install/setup.bash
+ros2 launch fossbot_click_control click_control.launch.py
+```
+
+The launch file starts the FOSSBot simulator (Gazebo + RViz, camera and robot driver) and the
+`click_control` node, and sets all node parameters. Every parameter is a launch argument:
+
+```bash
+# slower, auto-stop 2 s after a click, without RViz
+ros2 launch fossbot_click_control click_control.launch.py linear_speed:=0.1 move_duration:=2.0 rviz:=false
+
+# real robot - do not start the simulator
+ros2 launch fossbot_click_control click_control.launch.py sim:=false
+
+# laptop camera (usb_cam) instead of the robot camera
+ros2 launch fossbot_click_control click_control.launch.py image_topic:=/image_raw
+
+# list all arguments with their defaults
+ros2 launch fossbot_click_control click_control.launch.py --show-args
+```
+
+| Launch argument | Default | Description |
+|---|---|---|
+| `sim` | `true` | include `fossbot_educational_description/single.launch.py` (simulator) |
+| `world` | `simple_shapes.sdf` | simulator world |
+| `rviz` | `true` | start RViz with the simulator |
+| all node parameters | see [Node `click_control`](#node-click_control) | passed to the node with the correct type |
+
+`sim:=true` requires the `fossbot_educational_description` package (FOSSBotEduSim workspace),
+which is already built and sourced in the `ros2_fossbot_edu` container. `Ctrl+C` in the launch
+terminal stops the robot and closes all nodes.
+
+### Node by node
+
 **1. Robot driver - simulator** (terminal 1):
 
 ```bash
@@ -131,6 +169,7 @@ ros2 daemon stop ; ros2 daemon start
 ros2 run fossbot_click_control click_control
 ```
 
+Or with the launch file: `ros2 launch fossbot_click_control click_control.launch.py sim:=false`.
 The node calls `/fossbot/enable_motors` on start (parameter `enable_motors_on_start`), because the
 real robot starts with the motors disabled. The robot camera is published on `/camera/image_raw`.
 
