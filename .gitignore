@@ -1,0 +1,16 @@
+# colcon
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Editors / OS
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

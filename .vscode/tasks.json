@@ -1,0 +1,48 @@
+{
+  // Terminal -> Run Task... (run inside the Dev Container)
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}",
+    "shell": {
+      "executable": "/bin/bash",
+      "args": ["-c"]
+    }
+  },
+  "tasks": [
+    {
+      "label": "1. colcon build",
+      "type": "shell",
+      "command": "source /opt/ros/jazzy/setup.bash && source /fossbot_ros2/ws_fossbot/install/setup.bash && colcon build",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "2. FOSSBot simulator (Gazebo + RViz)",
+      "type": "shell",
+      "command": "source /opt/ros/jazzy/setup.bash && source /fossbot_ros2/ws_fossbot/install/setup.bash && ros2 launch fossbot_educational_description single.launch.py world:=simple_shapes.sdf",
+      "presentation": { "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "3. click_control node",
+      "type": "shell",
+      "dependsOn": "1. colcon build",
+      "command": "source /opt/ros/jazzy/setup.bash && source /fossbot_ros2/ws_fossbot/install/setup.bash && source install/setup.bash && ros2 run fossbot_click_control click_control",
+      "presentation": { "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "4. echo /cmd_vel",
+      "type": "shell",
+      "command": "source /opt/ros/jazzy/setup.bash && ros2 topic echo /cmd_vel",
+      "presentation": { "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "5. tests (colcon test)",
+      "type": "shell",
+      "command": "source /opt/ros/jazzy/setup.bash && source /fossbot_ros2/ws_fossbot/install/setup.bash && colcon build && colcon test --packages-select fossbot_click_control && colcon test-result --verbose",
+      "problemMatcher": []
+    }
+  ]
+}

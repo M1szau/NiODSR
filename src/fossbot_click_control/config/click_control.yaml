@@ -1,0 +1,14 @@
+click_control:
+  ros__parameters:
+    image_topic: /camera/image_raw    
+    cmd_vel_topic: /cmd_vel
+    linear_speed: 0.2                 
+    proportional_speed: false          
+    dead_zone: 0.05                    
+    move_duration: 0.0                
+    publish_rate: 10.0                 
+    image_timeout: 1.0                 
+    window_name: FOSSBot click control
+    canvas_width: 640                  
+    canvas_height: 480
+    enable_motors_on_start: true       

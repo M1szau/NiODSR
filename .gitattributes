@@ -1,0 +1,6 @@
+# Keep LF line endings - the scripts run inside Linux (WSL / Docker) even when
+# the repository is cloned on Windows.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gif binary

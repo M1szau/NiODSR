@@ -1,0 +1,18 @@
+{
+  "python.analysis.extraPaths": [
+    "/opt/ros/jazzy/lib/python3.12/site-packages",
+    "${workspaceFolder}/src/fossbot_click_control"
+  ],
+  "files.eol": "\n",
+  "editor.rulers": [99],
+  "search.exclude": {
+    "build": true,
+    "install": true,
+    "log": true
+  },
+  "files.watcherExclude": {
+    "**/build/**": true,
+    "**/install/**": true,
+    "**/log/**": true
+  }
+}
