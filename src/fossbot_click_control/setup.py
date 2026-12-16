@@ -26,6 +26,7 @@ setup(
     entry_points={
         'console_scripts': [
             'click_control = fossbot_click_control.click_control_node:main',
+            'dashboard = fossbot_click_control.dashboard_node:main',
         ],
     },
 )

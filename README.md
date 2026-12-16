@@ -34,7 +34,7 @@ and the interface still works.
 ├── .devcontainer/devcontainer.json    # VS Code Dev Container (Windows/WSL2 + WSLg)
 ├── .vscode/                           # recommended extensions, build/run tasks
 ├── scripts/
-│   ├── start_container_wsl.sh         # run the container without VS Code (WSL2)
+│   ├── start_container.sh         # run the container without VS Code (any Linux/WSL)
 │   └── post_create.sh                 # dev container setup: deps + colcon build
 └── docs/INSTRUKCJA_PL.md              # detailed step-by-step guide (Polish)
 ```
@@ -70,8 +70,24 @@ source install/setup.bash
    WSL and run **Dev Containers: Reopen in Container**. The workspace is built automatically
    (`scripts/post_create.sh`); Gazebo/RViz windows are shown on the Windows desktop through WSLg.
 
-Without VS Code: `bash scripts/start_container_wsl.sh` from a WSL terminal, then `colcon build`.
+Without VS Code: `bash scripts/start_container.sh` from a WSL terminal, then `colcon build`.
 The full step-by-step guide (in Polish) is in [docs/INSTRUKCJA_PL.md](docs/INSTRUKCJA_PL.md).
+
+### Option D - Docker Compose (two containers)
+
+```bash
+xhost +SI:localuser:$(id -un)
+docker compose up --build      # robot: simulator + RViz; control: click_control + dashboard
+docker compose down
+```
+
+`robot` runs the simulator and drivers from the `ros2_fossbot_edu` image, `control` is built from
+the root `Dockerfile` and runs our nodes (`click_control`, `dashboard`). Use `WORLD=depot.sdf`
+to change the world. Each service exists once, so no duplicate simulators (which make the robot
+"teleport" in RViz) can pile up.
+
+The `dashboard` node plots commanded vs measured linear velocity and the robot path (`/odom`);
+disable it with `dashboard:=false` in the launch file.
 
 ### Option C - native Ubuntu 24.04 + ROS 2 Jazzy
 

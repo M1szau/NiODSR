@@ -2,6 +2,7 @@ set -euo pipefail
 
 NAME=fossbot_project
 IMAGE="${IMAGE:-ros2_fossbot_edu}"
+FOSSBOT_WS="${FOSSBOT_WS:-$HOME/FOSSBotEduSim/ws_fossbot}"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 if docker ps --format '{{.Names}}' | grep -qx "$NAME"; then
@@ -9,9 +10,10 @@ if docker ps --format '{{.Names}}' | grep -qx "$NAME"; then
     exec docker exec -it "$NAME" bash
 fi
 
-if [ ! -S /mnt/wslg/.X11-unix/X0 ]; then
-    echo "WSLg X server not found (/mnt/wslg/.X11-unix/X0)." >&2
-    echo "Run 'wsl --update' and 'wsl --shutdown' in PowerShell, then open Ubuntu again." >&2
+DISPLAY_NUM="${DISPLAY:-:0}"
+DISPLAY_NUM="${DISPLAY_NUM#:}"
+if [ ! -S "/tmp/.X11-unix/X${DISPLAY_NUM}" ]; then
+    echo "X server socket /tmp/.X11-unix/X${DISPLAY_NUM} not found (DISPLAY=$DISPLAY). Start your desktop session first." >&2
     exit 1
 fi
 
@@ -23,24 +25,25 @@ if ! docker image inspect "$IMAGE" > /dev/null 2>&1; then
 fi
 
 RENDER_ARGS=(-e LIBGL_ALWAYS_SOFTWARE=1)
-if [ "${GPU:-0}" = "1" ] && [ -e /dev/dxg ]; then
-    echo "Using GPU rendering through /dev/dxg (d3d12)."
-    RENDER_ARGS=(--device=/dev/dxg -v /usr/lib/wsl:/usr/lib/wsl:ro
-                 -e LD_LIBRARY_PATH=/usr/lib/wsl/lib -e GALLIUM_DRIVER=d3d12
-                 -e MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA)
+if [ "${GPU:-0}" = "1" ] && [ -e /dev/dri/renderD128 ]; then
+    echo "Using GPU rendering through /dev/dri."
+    RENDER_ARGS=(--device=/dev/dri:/dev/dri --group-add video --group-add render)
 fi
+
+xhost +SI:localuser:$(id -un) >/dev/null 2>&1 || true
 
 docker run -it --rm \
     --name "$NAME" \
     --network=host \
     --ipc=host \
     --shm-size=1g \
-    --mount type=bind,src=/mnt/wslg/.X11-unix,dst=/tmp/.X11-unix,readonly \
-    -e DISPLAY=:0 \
+    --mount type=bind,src=/tmp/.X11-unix,dst=/tmp/.X11-unix \
+    -e DISPLAY="$DISPLAY" \
     -e QT_QPA_PLATFORM=xcb \
     -e QT_X11_NO_MITSHM=1 \
     "${RENDER_ARGS[@]}" \
     -v "$PROJECT_DIR:/workspaces/Project" \
+    -v "$FOSSBOT_WS:/fossbot_ros2/ws_fossbot" \
     -w /workspaces/Project \
     "$IMAGE" \
     bash

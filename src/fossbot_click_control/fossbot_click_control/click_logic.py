@@ -8,7 +8,6 @@ import numpy as np
 FORWARD = 'FORWARD'
 BACKWARD = 'BACKWARD'
 STOP = 'STOP'
-ce
 _GREEN = (80, 200, 80)
 _RED = (70, 70, 230)
 _YELLOW = (0, 220, 255)

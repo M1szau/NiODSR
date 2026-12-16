@@ -255,12 +255,12 @@ Na komputerach w labie (Linux) najprościej sklonować nasze repozytorium do
 
 ```bash
 cd "/mnt/c/Users/hades/Desktop/Studies/term 7/Robots/Project"
-bash scripts/start_container_wsl.sh      # pierwszy terminal: start kontenera
+bash scripts/start_container.sh      # pierwszy terminal: start kontenera
 colcon build && source install/setup.bash
 ros2 launch fossbot_educational_description single.launch.py world:=simple_shapes.sdf
 ```
 
-W drugim terminalu Ubuntu ponownie `bash scripts/start_container_wsl.sh` – otworzy się kolejna
+W drugim terminalu Ubuntu ponownie `bash scripts/start_container.sh` – otworzy się kolejna
 powłoka w tym samym kontenerze – i `source install/setup.bash && ros2 run fossbot_click_control click_control`.
 
 ## Git / GitHub (wymóg projektu)
@@ -286,8 +286,8 @@ git push -u origin main
 | `Dev Containers` nie widzi Dockera | Okno VS Code musi być połączone z WSL (zielony napis **WSL: Ubuntu-24.04**) **przed** *Reopen in Container*. Sprawdź `docker ps` w terminalu Ubuntu. |
 | `permission denied ... docker.sock` | `sudo usermod -aG docker $USER`, potem `wsl --shutdown` w PowerShell. |
 | `Unable to find image 'ros2_fossbot_edu'` | Obraz nie został zbudowany – krok 3. |
-| Okna się nie pokazują / `cannot open display` | W Ubuntu: `ls /mnt/wslg/.X11-unix` musi pokazać `X0`. W PowerShell: `wsl --update`, `wsl --shutdown`. W kontenerze: `echo $DISPLAY` → `:0`. |
-| Gazebo bardzo wolne / czarne okno | Uruchom z `rviz:=false`. Opcjonalnie spróbuj GPU: odkomentuj sekcje GPU w `.devcontainer/devcontainer.json` (*Dev Containers: Rebuild Container*) albo `GPU=1 bash scripts/start_container_wsl.sh`. |
+| Okna się nie pokazują / `cannot open display` | Na WSL: `ls /mnt/wslg/.X11-unix` musi pokazać `X0`; w PowerShell `wsl --update`, `wsl --shutdown`. Na natywnym Linuksie: `ls /tmp/.X11-unix` i uprawnienia `xhost` (skrypt robi to sam). W kontenerze: `echo $DISPLAY` → `:0` (WSL) lub `:1` (natywny). |
+| Gazebo bardzo wolne / czarne okno | Uruchom z `rviz:=false`. Opcjonalnie spróbuj GPU: odkomentuj sekcje GPU w `.devcontainer/devcontainer.json` (*Dev Containers: Rebuild Container*) albo `GPU=1 bash scripts/start_container.sh`. |
 | Robot nie jedzie | `ros2 topic info /cmd_vel` (musi być subskrybent `fossbot_sim_hw`); `ros2 service call /fossbot/enable_motors std_srvs/srv/SetBool "{data: true}"`; `ros2 service call /fossbot/estop std_srvs/srv/SetBool "{data: false}"`. |
 | W oknie „No image on /camera/image_raw” | Symulator nie działa albo kamera jeszcze się nie uruchomiła; `ros2 topic hz /camera/image_raw`. Klikanie i tak działa. |
 | `Package 'fossbot_click_control' not found` | `colcon build && source install/setup.bash` w katalogu `/workspaces/Project`. |

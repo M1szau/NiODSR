@@ -33,6 +33,8 @@ def generate_launch_description():
                               description='Simulator world file (from the simulator worlds/)'),
         DeclareLaunchArgument('rviz', default_value='true',
                               description='Start RViz together with the simulator'),
+        DeclareLaunchArgument('dashboard', default_value='true',
+                              description='Start the real-time plot dashboard'),
     ]
     launch_args += [
         DeclareLaunchArgument(name, default_value=default, description=description)
@@ -61,4 +63,12 @@ def generate_launch_description():
         }],
     )
 
-    return LaunchDescription(launch_args + [simulator, click_control])
+    dashboard = Node(
+        package='fossbot_click_control',
+        executable='dashboard',
+        name='dashboard',
+        output='screen',
+        condition=IfCondition(LaunchConfiguration('dashboard')),
+    )
+
+    return LaunchDescription(launch_args + [simulator, click_control, dashboard])
